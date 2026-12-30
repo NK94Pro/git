@@ -1,0 +1,102 @@
+Experiment 4: Analyzing Repository History
+==========================================
+
+Experiment 4: Analyzing Repository History
+Question
+Analyze repository history by filtering commits based on author, date range, commit ID, and
+commit count to audit project evolution and developer activity.
+   View specific commit details using commit ID
+   Filter commits by author and date range
+   Display last N commits in formatted output
+
+Answer
+Finish the one-time setup given in Experiment 1 before starting. Text after # is a note and need
+not be typed.
+
+Step 1: Create a history with 60 commits
+This script makes 60 commits by 4 authors from January to June 2026. Copy and paste the
+whole block.
+    cd ~/lab
+    mkdir exp4
+    cd exp4
+    git init
+    cat > make_history.sh <<'EOF'
+    names=(Asha Ravi Meera John)
+    start=1767240000
+    for i in $(seq 1 60); do
+      who=${names[$((i % 4))]}
+      when="$((start + i * 3 * 86400)) +0530"
+      echo "line $i by $who" >> work.txt
+      git add work.txt
+      export GIT_AUTHOR_NAME="$who"
+      export GIT_AUTHOR_EMAIL="$who@example.com"
+      export GIT_AUTHOR_DATE="$when"
+      export GIT_COMMITTER_DATE="$when"
+      git commit -q -m "Update $i: change by $who"
+    done
+    EOF
+    bash make_history.sh
+    git rev-list --count HEAD
+
+Step 2: View one commit using its ID
+Choose any commit code from the list and type it in place of COMMIT_ID.
+    git log --oneline -10
+    git show COMMIT_ID
+    git show --stat COMMIT_ID
+
+Step 3: Filter by author
+    git log --oneline --author="Asha"
+    git shortlog -sn HEAD
+
+
+
+
+                                               Page
+                                             Page 9 of1 22
+Step 4: Filter by date range
+    git log --oneline --since="2026-02-01 00:00" --until="2026-02-28 23:59"
+    git log --oneline --author="Ravi" --since="2026-03-01 00:00" --
+    until="2026-04-30 23:59"
+
+Step 5: Show the last 5 commits in a clear format
+    git log -5 --format="%h | %an | %ad | %s" --date=short
+
+
+Expected output
+Step 5 gives the list below. Asha has 15 commits, February has 9 commits, and Ravi has 5
+commits in March and April.
+    86374cc | Asha | 2026-06-30 | Update 60: change by Asha
+    92004a5 | John | 2026-06-27 | Update 59: change by John
+    643cd31 | Meera | 2026-06-24 | Update 58: change by Meera
+    667653e | Ravi | 2026-06-21 | Update 57: change by Ravi
+    334f7b5 | Asha | 2026-06-18 | Update 56: change by Asha
+
+
+Questions and answers
+Q1. What does git log show?
+Ans: It shows the commit history with the commit ID, author, date and message.
+Q2. What is a commit ID?
+Ans: It is a unique code given to every commit. It is also called a hash. The first 7 characters are
+usually enough.
+Q3. How do you see the details of one commit?
+Ans: Use git show COMMIT_ID. It shows the author, date, message and the changes made.
+Q4. How do you find the commits of one author?
+Ans: Use git log --author="Name".
+Q5. How do you find commits between two dates?
+Ans: Use git log --since="2026-01-01 00:00" --until="2026-01-31 23:59".
+Q6. How do you see only the last 5 commits?
+Ans: Use git log -5 or git log -n 5.
+Q7. What do %h, %an, %ad and %s mean?
+Ans: %h is the short commit ID, %an is the author name, %ad is the date and %s is the message.
+Q8. How do you count the commits of each author?
+Ans: Use git shortlog -sn HEAD.
+Q9. How do you search for a word in commit messages?
+Ans: Use git log --grep="word".
+
+
+
+
+                                               Page
+                                            Page    2 22
+                                                 10 of
+                  

@@ -1,0 +1,125 @@
+Experiment 8: Maintenance, Signing and History Cleanup
+======================================================
+
+Experiment 8: Maintenance, Signing and History Cleanup
+Question
+Implement repository maintenance, security signing, and history refactoring using Git garbage
+collection, signed commits, filter-branch, and reflog expiration to ensure long-term project
+integrity.
+   All commits must be GPG-signed
+   No secrets in history
+   Reduce the repository size
+
+Answer
+Finish the one-time setup given in Experiment 1 before starting. Text after # is a note and need
+not be typed.
+Caution: these commands change history and delete old data. Use them only in this practice
+folder.
+
+Step 1: Create a project with a secret and a large file
+    cd ~/lab
+    mkdir exp8
+    cd exp8
+    git init
+    echo "Payroll App" > README.md
+    git add .
+    git commit -m "Start project"
+    echo "PASSWORD=fake123" > secret.txt
+    head -c 20000000 /dev/urandom > big.bin
+    git add .
+    git commit -m "Add secret and big file"
+    git rm secret.txt big.bin
+    git commit -m "Delete both files"
+    echo "Salary module" > salary.txt
+    git add .
+    git commit -m "Add salary module"
+
+Step 2: The deleted files are still in history
+    git show HEAD~2:secret.txt                # password can still be read
+    git gc
+    du -sh .git                               # about 20M
+
+Step 3: Remove both files from all commits
+    git filter-branch --index-filter 'git rm --cached --ignore-unmatch
+    secret.txt big.bin' --prune-empty -- --all
+    git log --oneline               # only 2 commits remain
+
+Step 4: Delete the old data
+    git update-ref -d refs/original/refs/heads/main
+    git reflog expire --expire=now --all
+    git gc --prune=now
+    du -sh .git                     # less than 1M
+    git log --all --oneline -- secret.txt   # shows nothing
+
+
+                                              Page
+                                           Page    1 22
+                                                20 of
+Step 5: Create a GPG key
+Choose RSA, size 3072 and validity 1y. Use the same name and email as in your Git setup, then
+set a passphrase.
+    export GPG_TTY=$(tty)
+    gpg --full-generate-key
+    gpg --list-secret-keys --keyid-format=long
+
+In the line that starts with sec, the key ID is the part after rsa3072/. Type it in place of KEY_ID
+below.
+
+Step 6: Sign commits
+    git config user.signingkey KEY_ID
+    git config commit.gpgsign true
+    echo "Version 2" >> README.md
+    git add .
+    git commit -S -m "Add signed change"
+    git log --show-signature -1     # Good signature
+
+Step 7: Sign the older commits also
+    git rebase --root --exec 'git commit --amend --no-edit -S'
+    git log --format="%h %G? %s"
+
+
+Expected output
+After Step 7, every commit shows G, which means a good signature. N means not signed.
+    d15a86b G Add signed change
+    9af0757 G Add salary module
+    3211e27 G Start project
+
+
+Questions and answers
+Q1. What does git gc do?
+Ans: It is garbage collection. It compresses the repository data and removes objects that are no
+longer needed.
+Q2. If we delete a file and commit, is it removed from history?
+Ans: No. It is still present in the older commits and anyone can read it.
+Q3. What does git filter-branch do?
+Ans: It rewrites the history by running a command on every commit. Here it removes the secret
+and the large file.
+Q4. Why do we run reflog expire before git gc?
+Ans: The reflog still points to the old commits. Until it is cleared, git gc will not delete them.
+Q5. What is a signed commit?
+Ans: It is a commit with a GPG signature. It proves that the owner of that key made the commit
+and that it was not changed later.
+Q6. How do you make and check a signed commit?
+Ans: Use git commit -S -m "message" to make it, and git log --show-signature or git verify-
+commit HEAD to check it.
+
+
+                                                Page
+                                             Page    2 22
+                                                  21 of
+Q7. A real password was pushed by mistake. What should be done first?
+Ans: Change the password first. Then remove it from history, because someone may already
+have copied it.
+Q8. What problem does rewriting history cause for a team?
+Ans: All later commit codes change, so the team must force push once and everyone must clone
+again.
+Q9. Which tool does Git recommend instead of filter-branch?
+Ans: git filter-repo, because it is faster and safer.
+
+
+
+
+                                             Page
+                                          Page    3 22
+                                               22 of
+

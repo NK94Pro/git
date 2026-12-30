@@ -1,0 +1,95 @@
+Experiment 3: Tagging, Cherry-picking and Reverting
+===================================================
+
+Experiment 3: Tagging, Cherry-picking and Reverting
+Question
+Utilize advanced Git operations including tagging, cherry-picking, and commit reverting to
+manage software releases and selective code integration.
+   Create lightweight tags for release marking
+   Cherry-pick ranges of commits from source branches
+   Revert faulty commits safely without rewriting history
+
+Answer
+Finish the one-time setup given in Experiment 1 before starting. Text after # is a note and need
+not be typed.
+
+Step 1: Create a project and tag the release
+     cd ~/lab
+     mkdir exp3
+     cd exp3
+     git init
+     echo "Billing App" > README.md
+     git add .
+     git commit -m "Release 1.0"
+     git tag v1.0
+
+Step 2: Make three bug fixes on another branch
+     git switch -c bugfix
+     echo "fix 1" > fix1.txt
+     git add .
+     git commit -m "Fix bug 1"
+     echo "fix 2" > fix2.txt
+     git add .
+     git commit -m "Fix bug 2"
+     echo "fix 3" > fix3.txt
+     git add .
+     git commit -m "Fix bug 3"
+
+Step 3: Copy the three fixes to main
+     git switch main
+     git cherry-pick bugfix~2^..bugfix
+     ls
+     git tag v1.1
+     git tag
+
+bugfix is the last fix and bugfix~2 is the first fix. The ^ sign includes the first commit in the
+range. Commit codes can also be used: git cherry-pick FIRST^..LAST
+
+Step 4: Make a faulty commit and revert it
+     echo "Wrong formula" > bill.txt
+     git add .
+     git commit -m "Faulty commit"
+     git revert --no-edit HEAD
+     ls                      # bill.txt is gone
+     git log --oneline
+
+                                               Page
+                                             Page 7 of1 22
+Expected output
+The log after Step 4 looks like this. git tag shows v1.0 and v1.1.
+    15193b1 Revert "Faulty commit"
+    80ef5b7 Faulty commit
+    7cd0942 Fix bug 3
+    5a9167d Fix bug 2
+    5300eeb Fix bug 1
+    db2cf68 Release 1.0
+
+
+Questions and answers
+Q1. What is a tag?
+Ans: A tag is a fixed name given to a commit, usually to mark a release such as v1.0.
+Q2. What is a lightweight tag?
+Ans: It is only a name that points to a commit. It does not store a message, a date or the name of
+the person who made it.
+Q3. How do you push a tag to the remote?
+Ans: git push origin v1.0 pushes one tag. git push origin --tags pushes all tags.
+Q4. What is cherry-picking?
+Ans: It copies selected commits from another branch to the current branch, without merging the
+whole branch.
+Q5. What is the command to cherry-pick a range of commits?
+Ans: git cherry-pick FIRST^..LAST. Without the ^ sign, the first commit is left out.
+Q6. What do you do if there is a conflict during cherry-pick?
+Ans: Correct the file, run git add, then git cherry-pick --continue. To cancel, run git cherry-pick
+--abort.
+Q7. What does git revert do?
+Ans: It creates a new commit that undoes the changes of an earlier commit.
+Q8. Why is git revert safe?
+Ans: It does not remove or change old commits, so the history of other team members is not
+disturbed.
+
+
+
+
+                                               Page
+                                             Page 8 of2 22
+               

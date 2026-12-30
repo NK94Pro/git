@@ -1,0 +1,140 @@
+Experiment 6: Hooks, Submodules and Pre-commit
+==============================================
+
+Experiment 6: Hooks, Submodules and Pre-commit
+Question
+Implement automated quality control and repository compliance using Git hooks, submodules,
+and pre-commit validation to enforce coding standards and manage dependencies.
+   Use Git hooks to stop bad commits
+   Add a library to the project as a submodule
+   Enforce coding standards with .editorconfig and .pre-commit-config.yaml
+
+Answer
+Finish the one-time setup given in Experiment 1 before starting. Text after # is a note and need
+not be typed.
+
+Step 1: Create a library and a project with 20 files
+    cd ~/lab
+    mkdir exp6
+    cd exp6
+    mkdir mathlib
+    cd mathlib
+    git init
+    echo "def add(a, b): return a + b" > add.py
+    git add .
+    git commit -m "Add library"
+    cd ..
+    mkdir project
+    cd project
+    git init
+    for i in $(seq 1 20); do echo "value = $i" > file$i.py; done
+    git add .
+    git commit -m "Add 20 files"
+
+Step 2: Create a pre-commit hook
+This hook stops the commit if any Python file contains the word password. Copy and paste the
+two echo lines.
+    echo '#!/bin/sh' > .git/hooks/pre-commit
+    echo 'if grep -q password *.py; then echo "Stopped: remove password";
+    exit 1; fi' >> .git/hooks/pre-commit
+    chmod +x .git/hooks/pre-commit
+
+Step 3: Test the hook
+    echo "password = 1234" > config.py
+    git add .
+    git commit -m "Add config"      # stopped
+    echo "theme = 1" > config.py
+    git add .
+    git commit -m "Add config"      # accepted
+
+
+
+
+                                              Page
+                                           Page    1 22
+                                                14 of
+Step 4: Add the library as a submodule
+The extra -c option is needed only because the library is a local folder. It is not needed for a
+GitHub URL.
+    git -c protocol.file.allow=always submodule add ../mathlib lib
+    git commit -m "Add library as submodule"
+    git submodule status
+    cat .gitmodules
+    ls lib
+
+Step 5: Add coding standards
+This step needs Python and internet. Copy and paste the whole block. The first run takes a few
+minutes.
+    pip install pre-commit
+    cat > .editorconfig <<'EOF'
+    root = true
+    [*]
+    end_of_line = lf
+    insert_final_newline = true
+    trim_trailing_whitespace = true
+    [*.py]
+    indent_style = space
+    indent_size = 4
+    EOF
+    cat > .pre-commit-config.yaml <<'EOF'
+    repos:
+      - repo: https://github.com/pre-commit/pre-commit-hooks
+        rev: v5.0.0
+        hooks:
+           - id: trailing-whitespace
+           - id: end-of-file-fixer
+    EOF
+    pre-commit install
+    git add .
+    git commit -m "Add coding standards"
+    pre-commit run --all-files
+
+
+Expected output
+The first line appears in Step 3. The other two lines appear in Step 5.
+    Stopped: remove password
+
+    trim trailing whitespace..........Passed
+    fix end of files..........Passed
+
+
+Questions and answers
+Q1. What is a Git hook?
+Ans: It is a script that Git runs automatically at certain times, for example before a commit.
+Q2. Where are hooks stored?
+Ans: In the .git/hooks folder of the repository.
+
+
+
+
+                                               Page
+                                            Page    2 22
+                                                 15 of
+Q3. What does a pre-commit hook do?
+Ans: It checks the work before the commit is saved. If it exits with a value other than 0, the
+commit is stopped.
+Q4. What is a commit-msg hook?
+Ans: It checks the commit message, for example to see that it follows the team's format.
+Q5. Are hooks copied when we clone a repository?
+Ans: No. The .git/hooks folder is not cloned. Teams share hooks using a project folder or the
+pre-commit tool.
+Q6. What is a submodule?
+Ans: It is another Git repository kept inside our repository at a fixed commit. It is useful for
+shared libraries.
+Q7. What is stored in .gitmodules?
+Ans: The path and URL of each submodule.
+Q8. How do you clone a project with its submodules?
+Ans: Use git clone --recurse-submodules URL. If it is already cloned, use git submodule update
+--init --recursive.
+Q9. What is .editorconfig used for?
+Ans: It tells code editors which formatting rules to follow, such as spaces and line endings.
+Q10. What is .pre-commit-config.yaml?
+Ans: It lists the checks that the pre-commit tool runs before each commit.
+
+
+
+
+                                               Page
+                                            Page    3 22
+                                                 16 of
+           

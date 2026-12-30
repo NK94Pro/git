@@ -1,0 +1,115 @@
+Experiment 2: Team Work with a Remote Repository
+================================================
+
+Experiment 2: Team Work with a Remote Repository
+Question
+Develop collaborative workflows using remote repository operations including cloning,
+fetching, rebasing, and custom merge commits to enable team-based development.
+   Clone remote repositories to local machine
+   Fetch latest changes and rebase local branches
+   Merge feature branches with custom commit messages
+
+Answer
+Finish the one-time setup given in Experiment 1 before starting. Text after # is a note and need
+not be typed.
+In this experiment, the folder server.git acts as GitHub, so internet is not needed. Two team
+members, Anu and Kiran, each have their own copy. To use GitHub, create an empty repository
+there and clone its URL in place of server.git.
+
+Step 1: Anu starts the project
+    cd ~/lab
+    mkdir exp2
+    cd exp2
+    git init --bare server.git
+    git clone server.git anu
+    cd anu
+    echo "Library App" > README.md
+    git add .
+    git commit -m "Start project"
+    git push -u origin main
+
+Step 2: Kiran clones it and works on a branch
+    cd ..
+    git clone server.git kiran
+    cd kiran
+    git remote -v
+    git switch -c search
+    echo "Search books" > search.txt
+    git add .
+    git commit -m "Add search"
+
+Step 3: Anu pushes new work
+    cd ../anu
+    echo "Issue books" > issue.txt
+    git add .
+    git commit -m "Add issue module"
+    git push
+
+Step 4: Kiran fetches and rebases
+    cd ../kiran
+    git fetch origin
+    git rebase origin/main
+    git log --oneline
+
+
+                                              Page
+                                            Page 4 of1 22
+Step 5: Kiran merges with a custom message and pushes
+    git switch main
+    git merge origin/main
+    git merge --no-ff search -m "Merge search feature into main"
+    git push
+    git log --oneline --graph
+
+Step 6: Anu gets the latest work
+    cd ../anu
+    git pull
+    ls
+
+
+Expected output
+The graph after Step 5 looks like this. After Step 6, Anu has README.md, issue.txt and
+search.txt.
+    *   ccf73aa Merge search feature into main
+    |\
+    | * 84b543a Add search
+    |/
+    * 5165c6b Add issue module
+    * f289886 Start project
+
+
+Questions and answers
+Q1. What is a remote repository?
+Ans: It is a shared copy of the repository kept on a server such as GitHub or GitLab, so that the
+whole team can use it.
+Q2. What is origin?
+Ans: origin is the default name Git gives to the remote repository we cloned from.
+Q3. What is the difference between git fetch and git pull?
+Ans: git fetch only downloads new commits and does not change our files. git pull downloads
+them and also brings them into our branch.
+Q4. What does git push do?
+Ans: It sends our local commits to the remote repository.
+Q5. What does git rebase do?
+Ans: It moves our commits on top of the latest commits of another branch. The history becomes
+a straight line.
+Q6. What does --no-ff mean in git merge?
+Ans: It means no fast-forward. Git always creates a merge commit, so we can see that a feature
+branch was merged.
+Q7. Why do we write a custom merge message?
+Ans: It tells the team what was merged and why, which makes the history easy to understand.
+Q8. What should you do if git push is rejected?
+Ans: The remote has commits that we do not have. Run git pull --rebase, solve any conflict, and
+push again.
+
+                                              Page
+                                            Page 5 of2 22
+Q9. When should we not use rebase?
+Ans: When the commits are already shared with others, because rebase changes the commit
+codes.
+
+
+
+
+                                            Page
+                                          Page 6 of3 22
+        

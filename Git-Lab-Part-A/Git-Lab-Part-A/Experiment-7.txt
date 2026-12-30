@@ -1,0 +1,146 @@
+Experiment 7: Bisect, Blame, Worktree and Reflog
+================================================
+
+Experiment 7: Bisect, Blame, Worktree and Reflog
+Question
+Debug historical regressions and locate bug-introducing commits using Git bisect, blame,
+worktrees, and ref logs for root cause analysis.
+   A repository has 100+ commits and 3 releases (v1.0, v2.0, v3.0)
+   calculate_total() is correct in v2.0 but wrong in v3.0 for negative inputs
+   test_bug.sh returns 0 for pass and 1 for fail
+
+Answer
+Finish the one-time setup given in Experiment 1 before starting. Text after # is a note and need
+not be typed.
+
+Step 1: Create the project
+The script makes 105 commits and hides a bug in one of them. Copy and paste the whole block.
+     cd ~/lab
+     mkdir exp7
+     cd exp7
+     git init
+     git config core.autocrlf input
+     cat > make_project.sh <<'EOF'
+     cat > calc.sh <<'END'
+     calculate_total() {
+        total=0
+        for n in "$@"; do
+           total=$((total + n))
+        done
+        echo $total
+     }
+     END
+     cat > test_bug.sh <<'END'
+     . ./calc.sh
+     if [ "$(calculate_total 10 -3 5)" = "12" ]; then
+        echo PASS; exit 0
+     else
+        echo FAIL; exit 1
+     fi
+     END
+     git add calc.sh test_bug.sh
+     git commit -q -m "Commit 1: add calculate_total"
+     for i in $(seq 2 105); do
+        if [ $i -eq 78 ]; then
+           sed -i 's/    total=/    [ "$n" -gt 0 ] \&\& total=/' calc.sh
+           git commit -q -am "Commit $i: tidy up loop"
+        else
+           echo "note $i" >> notes.txt
+           git add notes.txt
+           git commit -q -m "Commit $i: update notes"
+        fi
+        if [ $i -eq 30 ]; then git tag v1.0; fi
+        if [ $i -eq 60 ]; then git tag v2.0; fi
+        if [ $i -eq 105 ]; then git tag v3.0; fi
+
+
+                                               Page
+                                            Page    1 22
+                                                 17 of
+    done
+    EOF
+    bash make_project.sh
+    git tag
+
+Step 2: Check both releases
+    bash test_bug.sh         # FAIL in v3.0
+    git switch --detach v2.0
+    bash test_bug.sh         # PASS in v2.0
+    git switch main
+
+Step 3: Find the bad commit with bisect
+    git bisect start
+    git bisect bad v3.0
+    git bisect good v2.0
+    git bisect run bash test_bug.sh
+    git tag bug bisect/bad # give the bad commit a name
+    git bisect reset
+
+Step 4: See the faulty line
+    git blame calc.sh
+    git show bug
+
+The changed line adds only numbers greater than 0. So negative numbers are left out of the total.
+This is the root cause.
+
+Step 5: Fix it in a separate worktree
+    git worktree add -b hotfix ../exp7-fix main
+    git worktree list
+    cd ../exp7-fix
+    git revert --no-edit bug
+    bash test_bug.sh         # PASS
+    cd ../exp7
+    git merge hotfix
+    bash test_bug.sh         # PASS
+    git worktree remove ../exp7-fix
+
+Step 6: Recover lost commits with reflog
+    git reset --hard HEAD~3 # by mistake, the fix is lost
+    git reflog -5
+    git reset --hard HEAD@{1}
+    git log --oneline -3    # the fix is back
+
+
+Expected output
+Bisect reports commit 78 in Step 3. git show displays the changed line in Step 4.
+    ... is the first bad commit
+        Commit 78: tidy up loop
+
+    -      total=$((total + n))
+    +      [ "$n" -gt 0 ] && total=$((total + n))
+
+
+
+
+                                              Page
+                                           Page    2 22
+                                                18 of
+Questions and answers
+Q1. What is git bisect?
+Ans: It finds the commit that introduced a bug. It tests a commit in the middle and halves the
+search each time.
+Q2. Why is bisect faster than checking every commit?
+Ans: It uses binary search. For 45 commits it needs only about 6 tests.
+Q3. What do good and bad mean in bisect?
+Ans: Good is a commit that works correctly. Bad is a commit that has the bug.
+Q4. What does git bisect run do?
+Ans: It runs a test script at each step. Exit code 0 means good. Exit code 1 means bad.
+Q5. What does git bisect reset do?
+Ans: It ends the search and returns to the branch where we started.
+Q6. What does git blame show?
+Ans: It shows who last changed each line of a file, when, and in which commit.
+Q7. What is a worktree?
+Ans: It is another folder connected to the same repository, with a different branch or version
+open in it.
+Q8. What is git reflog?
+Ans: It is a local record of every position of HEAD. It helps us to recover lost commits.
+Q9. What is a regression?
+Ans: It is a bug in a feature that was working correctly in an earlier version.
+
+
+
+
+                                               Page
+                                            Page    3 22
+                                                 19 of
+     

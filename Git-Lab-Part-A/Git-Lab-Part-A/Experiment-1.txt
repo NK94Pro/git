@@ -1,0 +1,120 @@
+Experiment 1: Repository, Branching, Merging and Stashing
+=========================================================
+
+Experiment 1: Repository, Branching, Merging and Stashing
+Question
+Design and implement version control workflows using Git commands for repository
+initialization, branching, merging, and stashing to manage source code effectively.
+   Implement basic Git operations (init, add, commit, clone)
+   Create and manage branches for feature development
+   Apply stashing to save uncommitted work temporarily
+
+Answer
+Type the commands one line at a time. Text after # is a note and need not be typed.
+
+One-time setup
+Do this only once on your computer. Use Git Bash on Windows or the terminal on Linux. Type
+your own name and email.
+    git config --global user.name "Your Name"
+    git config --global user.email "you@example.com"
+    git config --global init.defaultBranch main
+    mkdir ~/lab
+
+Step 1: Create a repository and save files
+    cd ~/lab
+    mkdir exp1
+    cd exp1
+    git init
+    echo "Student Portal" > README.md
+    git status
+    git add README.md
+    git commit -m "Add README"
+    echo "Home page" > home.txt
+    git add .
+    git commit -m "Add home page"
+    git log --oneline
+
+Step 2: Create two branches
+    git switch -c login
+    echo "Login page" > login.txt
+    git add .
+    git commit -m "Add login page"
+    git switch main
+    git switch -c report
+    echo "Report page" > report.txt
+    git add .
+    git commit -m "Add report page"
+    git branch
+
+Step 3: Merge the branches into main
+    git switch main
+    git merge login
+    git merge report -m "Merge report branch"
+    ls
+
+
+                                              Page
+                                            Page 1 of1 22
+Step 4: Stash unfinished work
+     echo "Half work" >> home.txt
+     git stash               # keep the change aside
+     git status              # working tree clean
+     git stash list
+     git stash pop           # bring the change back
+     git add .
+     git commit -m "Finish home page"
+     git log --oneline --graph
+
+Step 5: Clone the repository
+     cd ..
+     git clone exp1 exp1-copy
+     cd exp1-copy
+     git log --oneline
+
+
+Expected output
+The graph after Step 4 looks like this. Your commit codes will be different.
+     * 72a30fe Finish home page
+     *   2eef668 Merge report branch
+     |\
+     | * b89b02f Add report page
+     * | 8b709aa Add login page
+     |/
+     * 3f0fe66 Add home page
+     * bea17d8 Add README
+
+
+Questions and answers
+Q1. What is Git?
+Ans: Git is a version control system. It records changes to files so that we can see old versions,
+go back to them, and work as a team.
+Q2. What is a repository?
+Ans: A repository is a project folder tracked by Git. Its history is stored in the hidden .git folder.
+Q3. What does git init do?
+Ans: It creates a new Git repository in the current folder.
+Q4. What is the difference between git add and git commit?
+Ans: git add selects the changes and puts them in the staging area. git commit saves those staged
+changes in the history.
+Q5. What is a branch?
+Ans: A branch is a separate line of work. We can build a feature on it without disturbing main.
+Q6. What is a fast-forward merge?
+Ans: If main has no new commits of its own, Git only moves main ahead to the latest commit of
+the branch. No merge commit is created.
+Q7. When do we use git stash?
+Ans: When work is not ready to commit but we must switch to something else. git stash keeps it
+aside and git stash pop brings it back.
+
+                                               Page
+                                             Page 2 of2 22
+Q8. What is a merge conflict and how do we solve it?
+Ans: It happens when two branches change the same part of a file. Open the file, keep the
+correct text, remove the marker lines, then run git add and git commit.
+Q9. What does git clone do?
+Ans: It copies a repository, including its full history, to a new folder.
+
+
+
+
+                                               Page
+                                             Page 3 of3 22
+         

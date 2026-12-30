@@ -1,0 +1,140 @@
+Experiment 5: Comparing Git Strategies
+======================================
+
+Experiment 5: Comparing Git Strategies
+Question
+Compare and evaluate different Git strategies (merge vs rebase, revert vs reset, lightweight vs
+annotated tags, sequential vs cherry-pick) to determine optimal approaches for real-world
+version control scenarios.
+   Compare merge vs rebase for branch integration
+   Evaluate revert vs reset for undoing changes
+   Distinguish between lightweight and annotated tags
+
+Answer
+Finish the one-time setup given in Experiment 1 before starting. Text after # is a note and need
+not be typed.
+
+Step 1: Create a project and make two more copies
+    cd ~/lab
+    mkdir exp5
+    cd exp5
+    mkdir merge-demo
+    cd merge-demo
+    git init
+    echo "start" > app.txt
+    git add .
+    git commit -m "Start"
+    git switch -c feature
+    echo "step 1" > step1.txt
+    git add .
+    git commit -m "Feature step 1"
+    echo "step 2" > step2.txt
+    git add .
+    git commit -m "Feature step 2"
+    git switch main
+    echo "hotfix" > hotfix.txt
+    git add .
+    git commit -m "Add hotfix"
+    cd ..
+    cp -r merge-demo rebase-demo
+    cp -r merge-demo pick-demo
+
+Step 2: Merge
+    cd merge-demo
+    git merge feature -m "Merge feature"
+    git log --oneline --graph
+
+Step 3: Rebase
+    cd ../rebase-demo
+    git switch feature
+    git rebase main
+    git switch main
+    git merge feature
+    git log --oneline --graph
+
+
+
+                                              Page
+                                           Page    1 22
+                                                11 of
+Step 4: Cherry-pick only one commit
+     cd ../pick-demo
+     git cherry-pick feature~1
+     ls                      # step1.txt is here, step2.txt is not
+
+Step 5: Revert and reset
+     cd ../rebase-demo
+     git revert --no-edit HEAD
+     git log --oneline       # one more commit is added
+     git reset --hard HEAD~1
+     git log --oneline       # the last commit is removed
+
+Caution: git reset --hard also deletes changes that are not committed.
+
+Step 6: Lightweight and annotated tags
+     git tag light
+     git tag -a v1.0 -m "First release"
+     git cat-file -t light   # commit
+     git cat-file -t v1.0    # tag
+     git show v1.0
+
+Comparison
+Methods               Main difference                           When to use
+Merge / Rebase        Merge keeps the branch shape. Rebase      Merge for shared branches. Rebase
+                      gives a straight line.                    for your own local branch.
+Revert / Reset        Revert adds a new undo commit. Reset      Revert for pushed work. Reset for
+                      removes commits.                          work not yet pushed.
+Lightweight /         Lightweight is only a name. Annotated     Lightweight for private use.
+Annotated tag         stores name, date and message.            Annotated for releases.
+Sequential merge /    A merge brings all commits in order.      Merge for a full feature. Cherry-pick
+Cherry-pick           Cherry-pick brings only chosen            for one urgent fix.
+                      commits.
+
+
+Expected output
+The two graphs look like this (commit codes are not shown).
+     After merge:                                After rebase:
+     *   Merge feature                           * Feature step 2
+     |\                                          * Feature step 1
+     | * Feature step 2                          * Add hotfix
+     | * Feature step 1                          * Start
+     * | Add hotfix
+     |/
+     * Start
+
+
+Questions and answers
+Q1. What is the difference between merge and rebase?
+Ans: Merge joins two branches and may create a merge commit. Rebase places our commits on
+top of the other branch and gives a straight history.
+
+
+
+
+                                               Page
+                                            Page    2 22
+                                                 12 of
+Q2. Which is safer for a shared branch, merge or rebase?
+Ans: Merge, because it does not change existing commits.
+Q3. What is the difference between revert and reset?
+Ans: Revert adds a new commit that undoes a change. Reset moves the branch back and
+removes commits from its history.
+Q4. What are soft, mixed and hard reset?
+Ans: Soft keeps the changes staged. Mixed, the default, keeps the changes but unstages them.
+Hard deletes the changes.
+Q5. A wrong commit is already pushed. Which command will you use?
+Ans: git revert, because others may already have that commit.
+Q6. Why is an annotated tag better for a release?
+Ans: It stores who made the tag, the date and a message.
+Q7. When will you choose cherry-pick instead of merge?
+Ans: When only one or a few commits are needed and not the whole branch.
+Q8. What does HEAD~1 mean?
+Ans: It means the commit just before the current one.
+
+
+
+
+                                              Page
+                                           Page    3 22
+                                                13 of
+          
